@@ -1,3 +1,4 @@
+
 @import "tailwindcss";
 
 @theme {
@@ -15,7 +16,11 @@
     ui-serif, serif;
 }
 
-* {
+/* ---------- Global sizing and mobile form fix ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -521,10 +526,13 @@ h3,
 
 .auth-input {
   position: relative;
+  min-width: 0;
 }
 
 .auth-input .field {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
@@ -683,7 +691,10 @@ h3,
 
 /* ---------- Fields ---------- */
 .field {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid rgba(7, 27, 53, 0.14);
   border-radius: 0.75rem;
   background: #F7FCFE;
@@ -952,6 +963,50 @@ h3,
 }
 
 .qr svg { width: 100%; height: 100%; }
+
+/* ---------- Mobile form overflow protection ---------- */
+form,
+form > *,
+form input,
+form select,
+form textarea,
+.auth-input,
+.auth-card,
+.auth-card--dialog {
+  min-width: 0;
+  max-width: 100%;
+}
+
+input.field,
+select.field,
+textarea.field,
+.auth-input .field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  form,
+  .auth-card,
+  .auth-card--dialog,
+  .flip-scene,
+  .flip-inner,
+  .flip-face {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .field,
+  .auth-input .field {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
