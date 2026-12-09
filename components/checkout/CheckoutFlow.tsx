@@ -84,7 +84,7 @@ function emptyPassenger(): PassengerForm {
     firstName: "",
     lastName: "",
     dob: "",
-    gender: "Female",
+    gender: "Male",
     nationality: "Pakistan",
     passport: "",
     passportExpiry: "",
@@ -605,7 +605,7 @@ export default function CheckoutFlow({
                           updatePassenger(index, { firstName: event.target.value })
                         }
                         className="field"
-                        placeholder="Ayesha"
+                        placeholder="Name"
                         autoComplete="given-name"
                       />
                     </label>

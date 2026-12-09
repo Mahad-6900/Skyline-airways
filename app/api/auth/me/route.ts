@@ -58,7 +58,7 @@ export async function PATCH(request: Request) {
         firstName: pax.firstName.trim(),
         lastName: pax.lastName.trim(),
         dob: pax.dob,
-        gender: pax.gender ?? "Female",
+        gender: pax.gender ?? "Male",
         nationality: pax.nationality?.trim() ?? "",
         passport: pax.passport?.trim() || undefined,
         passportExpiry: pax.passportExpiry || undefined,

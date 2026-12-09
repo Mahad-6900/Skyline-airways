@@ -196,7 +196,7 @@ function seed(): Database {
     id: "bkg-demo",
     pnr: "SKY001",
     surname: "KHAN",
-    email: "ayesha@example.com",
+    email: "Name@example.com",
     phone: "+92 300 1234567",
     flight: {
       id: demoFlight.id,
@@ -223,10 +223,10 @@ function seed(): Database {
       {
         id: "pax-demo",
         type: "adult",
-        firstName: "Ayesha",
-        lastName: "Khan",
+        firstName: "Name",
+        lastName: "Surname",
         dob: "1992-04-18",
-        gender: "Female",
+        gender: "Male",
         nationality: "Pakistan",
         passport: "AB1234567",
         passportExpiry: "2031-08-10",
