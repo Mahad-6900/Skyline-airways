@@ -1,3 +1,4 @@
+
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { hashPassword } from "./auth";
@@ -154,6 +155,9 @@ export type Database = {
 const DATA_DIR = path.join(process.cwd(), ".data");
 const FILE = path.join(DATA_DIR, "db.json");
 
+// Vercel serverless functions do not provide persistent local storage.
+const IS_VERCEL = process.env.VERCEL === "1";
+
 let cache: Database | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -162,7 +166,9 @@ function seed(): Database {
     id: "usr-admin",
     email: process.env.ADMIN_EMAIL ?? "admin@skylineairways.com",
     name: "Operations Desk",
-    passwordHash: hashPassword(process.env.ADMIN_PASSWORD ?? "Skyline@2026"),
+    passwordHash: hashPassword(
+      process.env.ADMIN_PASSWORD ?? "Skyline@2026",
+    ),
     role: "admin",
     points: 0,
     createdAt: new Date().toISOString(),
@@ -290,9 +296,17 @@ function seed(): Database {
 
 async function load(): Promise<Database> {
   if (cache) return cache;
+
+  // Temporary demo mode on Vercel: do not read the serverless filesystem.
+  if (IS_VERCEL) {
+    cache = seed();
+    return cache;
+  }
+
   try {
     const raw = await fs.readFile(FILE, "utf8");
     const parsed = JSON.parse(raw) as Database;
+
     cache = {
       users: parsed.users ?? [],
       bookings: parsed.bookings ?? [],
@@ -304,10 +318,14 @@ async function load(): Promise<Database> {
     cache = seed();
     await persist(cache);
   }
+
   return cache;
 }
 
 async function persist(db: Database): Promise<void> {
+  // Vercel's local filesystem is not persistent or writable for this purpose.
+  if (IS_VERCEL) return;
+
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(FILE, JSON.stringify(db, null, 2), "utf8");
 }
@@ -326,8 +344,10 @@ export async function mutateDb<T>(
     await persist(db);
     return result;
   };
+
   const result = queue.then(run, run);
   queue = result.catch(() => undefined);
+
   return result as Promise<T>;
 }
 
@@ -335,13 +355,17 @@ export async function findBookingByPnr(
   pnr: string,
 ): Promise<BookingRecord | undefined> {
   const db = await load();
+
   return db.bookings.find(
     (item) => item.pnr.toUpperCase() === pnr.trim().toUpperCase(),
   );
 }
 
-export async function bookingsForUser(userId: string): Promise<BookingRecord[]> {
+export async function bookingsForUser(
+  userId: string,
+): Promise<BookingRecord[]> {
   const db = await load();
+
   return db.bookings
     .filter((item) => item.userId === userId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -350,11 +374,13 @@ export async function bookingsForUser(userId: string): Promise<BookingRecord[]> 
 export async function usedSeats(flightId: string): Promise<Set<string>> {
   const db = await load();
   const seats = new Set<string>();
+
   db.bookings
     .filter(
       (item) => item.flight.id === flightId && item.status !== "cancelled",
     )
     .forEach((item) => item.seatIds.forEach((seat) => seats.add(seat)));
+
   return seats;
 }
 
@@ -364,11 +390,15 @@ export async function saveSupport(
   await mutateDb((db) => {
     db.support.unshift(record);
   });
+
   return record;
 }
 
-export async function findPromo(code: string): Promise<PromoRecord | undefined> {
+export async function findPromo(
+  code: string,
+): Promise<PromoRecord | undefined> {
   const db = await load();
+
   return db.promos.find(
     (item) =>
       item.active && item.code.toUpperCase() === code.trim().toUpperCase(),
