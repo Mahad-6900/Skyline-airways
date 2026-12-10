@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useRef, useState } from "react";
@@ -6,7 +7,6 @@ import { AIRPORTS } from "@/lib/airports";
 import { addDays, todayIso } from "@/lib/format";
 
 type Trip = "oneway" | "round" | "multi";
-
 type Leg = { from: string; to: string; date: string };
 
 const CABINS = [
@@ -34,6 +34,7 @@ function AirportField({
 
   const matches = useMemo(() => {
     const text = query.trim().toLowerCase();
+
     return AIRPORTS.filter(
       (item) =>
         item.code !== exclude &&
@@ -46,10 +47,17 @@ function AirportField({
   }, [query, exclude]);
 
   return (
-    <div className="relative">
+    <div className="relative w-full min-w-0">
       <span className="field-label">{label}</span>
+
       <input
-        value={open ? query : selected ? `${selected.city} (${selected.code})` : ""}
+        value={
+          open
+            ? query
+            : selected
+              ? `${selected.city} (${selected.code})`
+              : ""
+        }
         onChange={(event) => {
           setQuery(event.target.value);
           setOpen(true);
@@ -62,10 +70,11 @@ function AirportField({
           blurTimer.current = setTimeout(() => setOpen(false), 140);
         }}
         placeholder="City or airport"
-        className="field pr-8"
+        className="field block w-full min-w-0 max-w-full pr-8"
         aria-label={`${label} airport`}
         autoComplete="off"
       />
+
       <span className="pointer-events-none absolute bottom-3 right-3 text-[10px] text-ink/35">
         ▾
       </span>
@@ -73,8 +82,11 @@ function AirportField({
       {open && (
         <div className="dropdown-in absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-ink/10 bg-white p-1 shadow-2xl shadow-ink/15">
           {matches.length === 0 && (
-            <p className="px-3 py-2 text-xs text-ink/45">No airport found.</p>
+            <p className="px-3 py-2 text-xs text-ink/45">
+              No airport found.
+            </p>
           )}
+
           {matches.map((item) => (
             <button
               key={item.code}
@@ -85,15 +97,16 @@ function AirportField({
                 onChange(item.code);
                 setOpen(false);
               }}
-              className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-brand/8"
+              className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-brand/8"
             >
-              <span>
+              <span className="min-w-0">
                 <span className="font-medium">{item.city}</span>
                 <span className="ml-1.5 text-[11px] text-ink/45">
                   {item.name}
                 </span>
               </span>
-              <span className="rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold text-ink/60">
+
+              <span className="shrink-0 rounded bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold text-ink/60">
                 {item.code}
               </span>
             </button>
@@ -112,7 +125,9 @@ export default function FlightSearchPanel({
   preset?: Partial<Leg> & { cabin?: string };
 }) {
   const router = useRouter();
+
   const [trip, setTrip] = useState<Trip>("oneway");
+
   const [legs, setLegs] = useState<Leg[]>([
     {
       from: preset?.from ?? "KHI",
@@ -122,6 +137,7 @@ export default function FlightSearchPanel({
     { from: "DXB", to: "KHI", date: addDays(todayIso(), 14) },
     { from: "DXB", to: "IST", date: addDays(todayIso(), 21) },
   ]);
+
   const [cabin, setCabin] = useState(preset?.cabin ?? "economy");
   const [adults, setAdults] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -138,24 +154,29 @@ export default function FlightSearchPanel({
 
   function submit() {
     const first = legs[0];
+
     if (!first.from || !first.to) {
       setError("Choose an origin and a destination.");
       return;
     }
+
     if (first.from === first.to) {
       setError("Origin and destination must be different.");
       return;
     }
+
     if (!first.date) {
       setError("Choose a departure date.");
       return;
     }
+
     if (!compact && trip !== "oneway" && !legs[1].date) {
       setError("Choose the return date.");
       return;
     }
 
     setError(null);
+
     const params = new URLSearchParams({
       from: first.from,
       to: first.to,
@@ -170,6 +191,7 @@ export default function FlightSearchPanel({
       params.set("rfrom", legs[1].from);
       params.set("rto", legs[1].to);
     }
+
     if (trip === "multi" && legs[2]) {
       params.set(
         "pending",
@@ -180,7 +202,11 @@ export default function FlightSearchPanel({
               to: legs[1].to,
               date: legs[1].date,
             },
-            { from: legs[2].from, to: legs[2].to, date: legs[2].date },
+            {
+              from: legs[2].from,
+              to: legs[2].to,
+              date: legs[2].date,
+            },
           ]),
         ),
       );
@@ -191,13 +217,14 @@ export default function FlightSearchPanel({
 
   return (
     <div
-      className={`panel rounded-2xl p-3 sm:p-4 ${
+      className={`panel w-full min-w-0 max-w-full rounded-2xl p-3 sm:p-4 ${
         compact ? "" : "rounded-[22px]"
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Trip selection */}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <div
-          className="flex rounded-full bg-[#E8F4FB] p-1 text-[11.5px]"
+          className="flex max-w-full rounded-full bg-[#E8F4FB] p-1 text-[11.5px]"
           role="tablist"
           aria-label="Trip type"
         >
@@ -212,7 +239,7 @@ export default function FlightSearchPanel({
               role="tab"
               aria-selected={trip === item.key}
               onClick={() => setTrip(item.key as Trip)}
-              className={`rounded-full px-3.5 py-1.5 transition ${
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 transition ${
                 trip === item.key
                   ? "bg-white font-semibold text-ink shadow-sm"
                   : "text-ink/55 hover:text-ink"
@@ -222,18 +249,21 @@ export default function FlightSearchPanel({
             </button>
           ))}
         </div>
+
         <p className="text-[11px] text-ink/40">
           Live seat availability · instant confirmation
         </p>
       </div>
 
-      <div className="mt-3 grid gap-2.5 md:grid-cols-[1fr_auto_1fr_1fr_auto] md:items-end">
+      {/* Main flight fields */}
+      <div className="mt-3 grid min-w-0 gap-2.5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1.5fr)_auto] md:items-end">
         <AirportField
           label="From"
           value={legs[0].from}
           exclude={legs[0].to}
           onChange={(code) => updateLeg(0, { from: code })}
         />
+
         <button
           type="button"
           onClick={swap}
@@ -242,6 +272,7 @@ export default function FlightSearchPanel({
         >
           ⇄
         </button>
+
         <AirportField
           label="To"
           value={legs[0].to}
@@ -249,29 +280,33 @@ export default function FlightSearchPanel({
           onChange={(code) => updateLeg(0, { to: code })}
         />
 
-        <div className="grid grid-cols-2 gap-2">
-          <div>
+        {/* Date fields: stack on narrow mobile screens */}
+        <div className="grid min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+          <div className="min-w-0">
             <span className="field-label">Depart</span>
             <input
               type="date"
               value={legs[0].date}
               min={todayIso()}
-              onChange={(event) => updateLeg(0, { date: event.target.value })}
-              className="field px-2.5"
+              onChange={(event) =>
+                updateLeg(0, { date: event.target.value })
+              }
+              className="field flight-date-field block w-full min-w-0 max-w-full px-2"
               aria-label="Departure date"
             />
           </div>
-          <div>
-            <span className="field-label">
-              {trip === "oneway" ? "Return" : "Return"}
-            </span>
+
+          <div className="min-w-0">
+            <span className="field-label">Return</span>
             <input
               type="date"
               value={legs[1]?.date ?? ""}
               min={legs[0].date}
               disabled={trip === "oneway"}
-              onChange={(event) => updateLeg(1, { date: event.target.value })}
-              className="field px-2.5 disabled:opacity-40"
+              onChange={(event) =>
+                updateLeg(1, { date: event.target.value })
+              }
+              className="field flight-date-field block w-full min-w-0 max-w-full px-2 disabled:opacity-40"
               aria-label="Return date"
             />
           </div>
@@ -280,20 +315,24 @@ export default function FlightSearchPanel({
         <button
           type="button"
           onClick={submit}
-          className="btn btn-primary h-[42px] px-6"
+          className="btn btn-primary h-[42px] w-full min-w-0 px-4 md:w-auto md:px-6"
         >
           Search flights
           <span aria-hidden>→</span>
         </button>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-1.5 rounded-lg border border-ink/10 bg-[#f5f8fd] px-2.5 py-1.5 text-[12px] text-ink/60">
-          <span className="text-ink/40">Pax</span>
+      {/* Passenger and cabin selectors */}
+      <div className="mt-2.5 grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <label className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-ink/10 bg-[#f5f8fd] px-2.5 py-2 text-[12px] text-ink/60">
+          <span className="shrink-0 whitespace-nowrap text-ink/40">
+            Pax
+          </span>
+
           <select
             value={adults}
             onChange={(event) => setAdults(Number(event.target.value))}
-            className="bg-transparent text-[12px] font-medium text-ink outline-none"
+            className="w-full min-w-0 bg-transparent text-right text-[12px] font-medium text-ink outline-none"
             aria-label="Passengers"
           >
             {[1, 2, 3, 4].map((count) => (
@@ -303,12 +342,16 @@ export default function FlightSearchPanel({
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-1.5 rounded-lg border border-ink/10 bg-[#f5f8fd] px-2.5 py-1.5 text-[12px] text-ink/60">
-          <span className="text-ink/40">Cabin</span>
+
+        <label className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-ink/10 bg-[#f5f8fd] px-2.5 py-2 text-[12px] text-ink/60">
+          <span className="shrink-0 whitespace-nowrap text-ink/40">
+            Cabin
+          </span>
+
           <select
             value={cabin}
             onChange={(event) => setCabin(event.target.value)}
-            className="bg-transparent text-[12px] font-medium text-ink outline-none"
+            className="w-full min-w-0 bg-transparent text-right text-[12px] font-medium text-ink outline-none"
             aria-label="Cabin class"
           >
             {CABINS.map((item) => (
@@ -318,8 +361,9 @@ export default function FlightSearchPanel({
             ))}
           </select>
         </label>
+
         {trip !== "oneway" && (
-          <span className="rounded-lg bg-gold/10 px-2.5 py-1.5 text-[11px] text-[#7f5f22]">
+          <span className="col-span-2 rounded-lg bg-gold/10 px-2.5 py-1.5 text-[11px] text-[#7f5f22] sm:col-span-1">
             {trip === "multi"
               ? "Each leg is booked as a separate booking."
               : "The return leg is booked as a separate booking."}
@@ -327,50 +371,60 @@ export default function FlightSearchPanel({
         )}
       </div>
 
+      {/* Return or multi-city leg */}
       {trip !== "oneway" && (
-        <div className="mt-3 grid gap-2 rounded-xl border border-dashed border-ink/10 bg-[#f5f8fd] p-3 sm:grid-cols-2">
-          <div className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-ink/40">
+        <div className="mt-3 grid min-w-0 gap-2 rounded-xl border border-dashed border-ink/10 bg-[#f5f8fd] p-3 sm:grid-cols-2">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-ink/40 sm:col-span-2">
             {trip === "multi" ? "Second leg" : "Return leg"}
           </div>
+
           <AirportField
             label="From"
             value={legs[1].from}
             onChange={(code) => updateLeg(1, { from: code })}
           />
-          <div className="grid grid-cols-2 gap-2">
+
+          <div className="grid min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2">
             <AirportField
               label="To"
               value={legs[1].to}
               onChange={(code) => updateLeg(1, { to: code })}
             />
-            <div>
+
+            <div className="min-w-0">
               <span className="field-label">Date</span>
               <input
                 type="date"
                 value={legs[1].date}
                 min={legs[0].date}
-                onChange={(event) => updateLeg(1, { date: event.target.value })}
-                className="field px-2.5"
+                onChange={(event) =>
+                  updateLeg(1, { date: event.target.value })
+                }
+                className="field flight-date-field block w-full min-w-0 max-w-full px-2"
               />
             </div>
           </div>
+
           {trip === "multi" && (
             <>
-              <div className="sm:col-span-2 text-[10px] uppercase tracking-[0.2em] text-ink/40">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-ink/40 sm:col-span-2">
                 Third leg
               </div>
+
               <AirportField
                 label="From"
                 value={legs[2]?.from ?? "DXB"}
                 onChange={(code) => updateLeg(2, { from: code })}
               />
-              <div className="grid grid-cols-2 gap-2">
+
+              <div className="grid min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                 <AirportField
                   label="To"
                   value={legs[2]?.to ?? "IST"}
                   onChange={(code) => updateLeg(2, { to: code })}
                 />
-                <div>
+
+                <div className="min-w-0">
                   <span className="field-label">Date</span>
                   <input
                     type="date"
@@ -379,7 +433,7 @@ export default function FlightSearchPanel({
                     onChange={(event) =>
                       updateLeg(2, { date: event.target.value })
                     }
-                    className="field px-2.5"
+                    className="field flight-date-field block w-full min-w-0 max-w-full px-2"
                   />
                 </div>
               </div>
