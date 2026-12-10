@@ -964,16 +964,55 @@ h3,
 
 .qr svg { width: 100%; height: 100%; }
 
-/* ---------- Mobile form overflow protection ---------- */
+
+/* ---------- Improved responsive layout and mobile protection ---------- */
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main,
+section,
+article,
+aside,
+header,
+footer,
+nav,
 form,
-form > *,
-form input,
-form select,
-form textarea,
-.auth-input,
+fieldset,
+.panel,
+.glass,
 .auth-card,
-.auth-card--dialog {
+.auth-card--dialog,
+.flip-scene,
+.flip-inner,
+.flip-face {
   min-width: 0;
+  max-width: 100%;
+}
+
+img,
+video,
+canvas,
+iframe,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
   max-width: 100%;
 }
 
@@ -988,28 +1027,176 @@ textarea.field,
   box-sizing: border-box;
 }
 
+.auth-input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.field {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  main,
+  section,
+  article,
+  aside,
   form,
+  .panel,
+  .glass,
   .auth-card,
   .auth-card--dialog,
   .flip-scene,
   .flip-inner,
-  .flip-face {
+  .flip-face,
+  .auth-input {
     min-width: 0;
     max-width: 100%;
   }
 
-  .field,
+  /* Prevent grid and flex children from pushing outside */
+  .grid > *,
+  .flex > *,
+  form > *,
+  .auth-card > *,
+  .panel > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Responsive form controls */
+  input,
+  select,
+  textarea,
+  input.field,
+  select.field,
+  textarea.field,
   .auth-input .field {
+    display: block;
     width: 100%;
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
   }
+
+  textarea {
+    resize: vertical;
+  }
+
+  /* Prevent long text and email addresses from overflowing */
+  p,
+  span,
+  label,
+  h1,
+  h2,
+  h3,
+  a,
+  td,
+  th {
+    overflow-wrap: anywhere;
+  }
+
+  /* Responsive buttons */
+  .btn,
+  .auth-submit {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Authentication card */
+  .auth-card {
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .auth-card--dialog {
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .flip-scene {
+    width: 100%;
+    perspective: 1200px;
+  }
+
+  /* Keep cabin seats inside their scrollable area */
+  .cabin-panel {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Tables can scroll instead of breaking the page */
+  table {
+    max-width: 100%;
+  }
+
+  /* Hero background */
+  .hero-photo,
+  .intro,
+  .auth-photo {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* Avoid oversized animation movement on small screens */
+  .lift:hover,
+  .stat-tile:hover {
+    transform: none;
+  }
+
+  .marquee-track {
+    animation-duration: 45s;
+  }
+
+  .auth-glow--one {
+    width: 280px;
+    height: 280px;
+  }
+
+  .auth-glow--two {
+    width: 240px;
+    height: 240px;
+  }
 }
 
+/* ---------- Professional focus animation ---------- */
+
+.field,
+.auth-input .field {
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+
+.field:focus,
+.auth-input .field:focus {
+  transform: translateY(-1px);
+}
+
+/* ---------- Accessibility: reduced motion ---------- */
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
